@@ -61,4 +61,18 @@ class Order extends Model
             default => 'gray',
         };
     }
+
+    /** Compact payload for the admin live-notification bell / dashboard. */
+    public function toNotificationArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'order_number' => $this->order_number,
+            'customer_name' => $this->customer_name,
+            'total' => money($this->total),
+            'status' => ucfirst($this->status),
+            'ago' => $this->created_at?->diffForHumans(),
+            'url' => route('admin.orders.show', $this->id),
+        ];
+    }
 }

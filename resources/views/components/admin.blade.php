@@ -35,9 +35,15 @@
 
     // Orders that have been placed but are not completed yet (and not cancelled).
     // Drives the red notification badge in the topbar on every admin page.
-    $pendingOrdersCount = $user->can('orders.view')
+    $canViewOrders = $user->can('orders.view');
+    $pendingOrdersCount = $canViewOrders
         ? \App\Models\Order::whereNotIn('status', ['completed', 'cancelled'])->count()
         : 0;
+    // Initial data for the live notification bell (then kept fresh by polling).
+    $bellRecent = $canViewOrders
+        ? \App\Models\Order::latest()->take(8)->get()->map->toNotificationArray()->all()
+        : [];
+    $bellLatestId = $canViewOrders ? (int) \App\Models\Order::max('id') : 0;
 @endphp
 
 <!DOCTYPE html>
@@ -133,20 +139,62 @@
                 <div class="flex items-center gap-4" x-data="{ menu:false }">
                     <a href="{{ route('home') }}" target="_blank" class="hidden rounded-full bg-brand-50 px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-100 sm:block">View Site ↗</a>
 
-                    {{-- Orders notification bell with live pending count --}}
+                    {{-- Live orders notification bell: polls for new orders, no page reload --}}
                     @can('orders.view')
-                        <a href="{{ route('admin.orders.index') }}" title="{{ $pendingOrdersCount }} order(s) to process"
-                           class="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
-                            </svg>
-                            @if($pendingOrdersCount > 0)
-                                <span class="absolute right-0 top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white">
-                                    {{ $pendingOrdersCount > 99 ? '99+' : $pendingOrdersCount }}
-                                </span>
-                                <span class="absolute right-0.5 top-1 h-4 w-4 animate-ping rounded-full bg-red-400/60"></span>
-                            @endif
-                        </a>
+                        <div class="relative"
+                             x-data="adminOrderBell({
+                                pollUrl: '{{ route('admin.notifications.poll') }}',
+                                ordersUrl: '{{ route('admin.orders.index') }}',
+                                pending: {{ $pendingOrdersCount }},
+                                latestId: {{ $bellLatestId }},
+                                recent: {{ \Illuminate\Support\Js::from($bellRecent) }},
+                             })"
+                             @keydown.escape.window="open=false">
+                            <button @click="open=!open" type="button"
+                                    class="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100"
+                                    :title="pending + ' order(s) to process'">
+                                <svg class="h-6 w-6" :class="flash && 'animate-bounce text-gold-500'" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+                                </svg>
+                                <template x-if="pending > 0">
+                                    <span>
+                                        <span class="absolute right-0 top-0.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white"
+                                              x-text="pending > 99 ? '99+' : pending"></span>
+                                        <span class="absolute right-0.5 top-1 h-4 w-4 animate-ping rounded-full bg-red-400/60"></span>
+                                    </span>
+                                </template>
+                            </button>
+
+                            {{-- Dropdown --}}
+                            <div x-show="open" @click.outside="open=false" x-cloak x-transition.origin.top.right
+                                 class="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">
+                                <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+                                    <p class="text-sm font-semibold text-ink">Order Notifications</p>
+                                    <span x-show="pending > 0" x-text="pending + ' pending'" class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-600"></span>
+                                </div>
+                                <div class="max-h-80 overflow-y-auto">
+                                    <template x-for="o in recent" :key="o.id">
+                                        <a :href="o.url" class="flex items-center gap-3 border-b border-gray-50 px-4 py-3 text-sm transition hover:bg-gold-500/[0.05]">
+                                            <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-500/10 text-brand-600">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12A1.125 1.125 0 0 1 19.75 21H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 6h12.974c.576 0 1.059.435 1.119 1.007Z"/></svg>
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="flex items-center justify-between gap-2">
+                                                    <span class="truncate font-semibold text-ink" x-text="'#' + o.order_number"></span>
+                                                    <span class="flex-shrink-0 font-semibold text-ink" x-text="o.total"></span>
+                                                </span>
+                                                <span class="flex items-center justify-between gap-2 text-xs text-gray-400">
+                                                    <span class="truncate" x-text="o.customer_name"></span>
+                                                    <span class="flex-shrink-0" x-text="o.ago"></span>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </template>
+                                    <p x-show="recent.length === 0" class="px-4 py-8 text-center text-sm text-gray-400">No orders yet.</p>
+                                </div>
+                                <a :href="ordersUrl" class="block border-t border-gray-100 px-4 py-3 text-center text-sm font-semibold text-gold-600 hover:bg-gray-50">View all orders →</a>
+                            </div>
+                        </div>
                     @endcan
 
                     <div class="relative">
@@ -192,6 +240,75 @@
             </main>
         </div>
     </div>
+
+    {{-- Live order notification toasts --}}
+    <div id="admin-order-toasts" class="fixed bottom-5 right-5 z-[80] flex w-80 max-w-[calc(100vw-2.5rem)] flex-col gap-2"></div>
+
+    <script>
+    function adminOrderBell(cfg) {
+        return {
+            open: false,
+            flash: false,
+            pending: cfg.pending || 0,
+            latestId: cfg.latestId || 0,
+            recent: cfg.recent || [],
+            init() {
+                this.poll();
+                setInterval(() => { if (!document.hidden) this.poll(); }, 20000);
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); });
+            },
+            async poll() {
+                try {
+                    const res = await fetch(cfg.pollUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!res.ok) return;
+                    const d = await res.json();
+                    const newOnes = (d.recent || []).filter(o => o.id > this.latestId);
+                    this.pending = d.pending_orders;
+                    this.recent = d.recent || [];
+                    // Always broadcast fresh counts so the dashboard can update live.
+                    window.dispatchEvent(new CustomEvent('admin:orders-refresh', { detail: d }));
+                    if (newOnes.length && this.latestId > 0) {
+                        this.latestId = d.latest_id;
+                        this.flash = true; setTimeout(() => this.flash = false, 2500);
+                        this.beep();
+                        newOnes.slice().reverse().forEach(o => this.toast(o));
+                        window.dispatchEvent(new CustomEvent('admin:new-orders', { detail: { orders: newOnes, data: d } }));
+                    } else {
+                        this.latestId = d.latest_id;
+                    }
+                } catch (e) {}
+            },
+            beep() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    const ctx = new Ctx();
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
+                    o.type = 'sine'; o.frequency.value = 880;
+                    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+                    o.start(); o.stop(ctx.currentTime + 0.5);
+                } catch (e) {}
+            },
+            toast(o) {
+                const wrap = document.getElementById('admin-order-toasts');
+                if (!wrap) return;
+                const el = document.createElement('a');
+                el.href = o.url;
+                el.className = 'flex items-center gap-3 rounded-xl border border-gold-200 bg-white p-3 shadow-lg ring-1 ring-black/5 transition hover:-translate-y-0.5';
+                el.style.opacity = '0'; el.style.transform = 'translateY(8px)';
+                el.innerHTML = '<span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-lg">🛎️</span>'
+                    + '<span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-ink">New order #' + o.order_number + '</span>'
+                    + '<span class="block truncate text-xs text-gray-500">' + o.customer_name + ' · ' + o.total + '</span></span>';
+                wrap.appendChild(el);
+                requestAnimationFrame(() => { el.style.transition = 'all .3s ease'; el.style.opacity = '1'; el.style.transform = 'translateY(0)'; });
+                setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(() => el.remove(), 350); }, 8000);
+            },
+        };
+    }
+    </script>
 
     <style>
         [x-cloak]{display:none!important}

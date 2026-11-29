@@ -55,6 +55,8 @@ Route::prefix('shop-sarkar-admin')->name('admin.')->group(function () {
 
         // Orders
         Route::middleware('permission:orders.view')->group(function () {
+            // Live order notifications poll (bell + dashboard), no page reload.
+            Route::get('notifications/poll', [DashboardController::class, 'notificationsPoll'])->name('notifications.poll');
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
             Route::get('orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');

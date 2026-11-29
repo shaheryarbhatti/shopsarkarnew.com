@@ -51,4 +51,20 @@ class DashboardController extends Controller
             'stats', 'maturedWithdrawals', 'recentOrders', 'pendingWithdrawals', 'maturityDays'
         ));
     }
+
+    /**
+     * Lightweight JSON poll for the live order notifications (bell + dashboard).
+     * Polled every ~20s by the admin UI so new orders appear without a reload.
+     */
+    public function notificationsPoll()
+    {
+        $recent = Order::latest()->take(8)->get();
+
+        return response()->json([
+            'latest_id' => (int) Order::max('id'),
+            'pending_orders' => Order::whereNotIn('status', ['completed', 'cancelled'])->count(),
+            'total_orders' => Order::count(),
+            'recent' => $recent->map->toNotificationArray()->all(),
+        ]);
+    }
 }

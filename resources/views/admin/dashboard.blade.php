@@ -159,7 +159,8 @@
                         <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
                     </span>
                 </div>
-                <p class="mt-2 text-2xl font-bold {{ $toneMap[0] }}">{{ $value }}</p>
+                <p class="mt-2 text-2xl font-bold {{ $toneMap[0] }}"
+                   @if($label === 'Total Orders') data-stat="total_orders" @elseif($label === 'Pending Orders') data-stat="pending_orders" @endif>{{ $value }}</p>
             </div>
         @endforeach
     </div>
@@ -171,16 +172,18 @@
                 <h2 class="section-title">Recent Orders</h2>
                 <a href="{{ route('admin.orders.index') }}" class="text-sm font-medium text-gold-600 hover:underline">All</a>
             </div>
-            @forelse($recentOrders as $order)
-                <a href="{{ route('admin.orders.show', $order) }}" class="flex items-center justify-between gap-3 border-b border-gray-50 px-5 py-3.5 text-sm transition hover:bg-gold-500/[0.04]">
-                    <span class="font-semibold text-ink">#{{ $order->order_number }}</span>
-                    <span class="flex-1 truncate text-gray-500">{{ $order->customer_name }}</span>
-                    <span class="font-semibold text-ink">{{ money($order->total) }}</span>
-                    <x-status-badge :status="$order->status" :color="$order->statusColor()" />
-                </a>
-            @empty
-                <p class="p-8 text-center text-gray-400">No orders yet.</p>
-            @endforelse
+            <div id="recent-orders-list">
+                @forelse($recentOrders as $order)
+                    <a href="{{ route('admin.orders.show', $order) }}" class="flex items-center justify-between gap-3 border-b border-gray-50 px-5 py-3.5 text-sm transition hover:bg-gold-500/[0.04]">
+                        <span class="font-semibold text-ink">#{{ $order->order_number }}</span>
+                        <span class="flex-1 truncate text-gray-500">{{ $order->customer_name }}</span>
+                        <span class="font-semibold text-ink">{{ money($order->total) }}</span>
+                        <x-status-badge :status="$order->status" :color="$order->statusColor()" />
+                    </a>
+                @empty
+                    <p class="p-8 text-center text-gray-400" data-empty>No orders yet.</p>
+                @endforelse
+            </div>
         </div>
 
         {{-- Pending withdrawals --}}
@@ -203,5 +206,50 @@
             @endforelse
         </div>
     </div>
+
+    {{-- Live dashboard updates: driven by the header bell's polling (no reload) --}}
+    <script>
+    (function () {
+        function setStat(name, value) {
+            document.querySelectorAll('[data-stat="' + name + '"]').forEach(function (el) {
+                if (el.textContent.trim() !== String(value)) {
+                    el.textContent = value;
+                    el.classList.add('animate-pulse');
+                    setTimeout(function () { el.classList.remove('animate-pulse'); }, 1200);
+                }
+            });
+        }
+
+        // Keep the order counters fresh on every poll.
+        window.addEventListener('admin:orders-refresh', function (e) {
+            var d = e.detail || {};
+            if (d.total_orders != null) setStat('total_orders', d.total_orders);
+            if (d.pending_orders != null) setStat('pending_orders', d.pending_orders);
+        });
+
+        // Prepend brand-new order rows to the Recent Orders list, with a highlight.
+        window.addEventListener('admin:new-orders', function (e) {
+            var list = document.getElementById('recent-orders-list');
+            if (!list) return;
+            var empty = list.querySelector('[data-empty]');
+            if (empty) empty.remove();
+            var orders = (e.detail && e.detail.orders) || [];
+            orders.forEach(function (o) {
+                var a = document.createElement('a');
+                a.href = o.url;
+                a.className = 'flex items-center justify-between gap-3 border-b border-gray-50 px-5 py-3.5 text-sm transition hover:bg-gold-500/[0.04]';
+                a.style.background = 'rgba(201,162,75,0.12)';
+                a.innerHTML = '<span class="font-semibold text-ink">#' + o.order_number + '</span>'
+                    + '<span class="flex-1 truncate text-gray-500">' + o.customer_name + '</span>'
+                    + '<span class="font-semibold text-ink">' + o.total + '</span>'
+                    + '<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-600">' + o.status + '</span>';
+                list.insertBefore(a, list.firstChild);
+                setTimeout(function () { a.style.transition = 'background 1.5s ease'; a.style.background = 'transparent'; }, 1500);
+            });
+            // Trim to a reasonable number of rows.
+            while (list.children.length > 8) list.removeChild(list.lastChild);
+        });
+    })();
+    </script>
 
 </x-admin>
