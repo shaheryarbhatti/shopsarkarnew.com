@@ -31,14 +31,15 @@ Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name(
 Route::post('/product/{product:slug}/reviews', [\App\Http\Controllers\ReviewController::class, 'store'])
     ->middleware('auth')->name('product.reviews.store');
 
-// Cart
-Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/cart/update', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/remove', [CartController::class, 'remove'])->name('cart.remove');
+// Cart — throttled per IP to stop bots hammering these endpoints. Limits are
+// well above normal human use, so real shoppers are never affected.
+Route::post('/cart/add', [CartController::class, 'add'])->middleware('throttle:5,1')->name('cart.add');
+Route::patch('/cart/update', [CartController::class, 'update'])->middleware('throttle:30,1')->name('cart.update');
+Route::delete('/cart/remove', [CartController::class, 'remove'])->middleware('throttle:30,1')->name('cart.remove');
 
 // Checkout (cart icon points here)
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 
 // Order success + invoice
 Route::get('/order/{order:order_number}/success', [OrderController::class, 'success'])->name('order.success');
