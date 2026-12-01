@@ -11,7 +11,7 @@
         @csrf
 
         <div>
-            <label class="label">Email or Phone <span class="urdu font-normal text-gray-400">— ای میل یا فون نمبر</span></label>
+            <label class="label">Email or Phone</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/></svg>
@@ -21,7 +21,7 @@
         </div>
 
         <div>
-            <label class="label">Password <span class="urdu font-normal text-gray-400">— پاس ورڈ</span></label>
+            <label class="label">Password</label>
             <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
@@ -36,7 +36,7 @@
 
         <div class="flex items-center justify-between">
             <label class="flex items-center gap-2 text-sm text-gray-600">
-                <input type="checkbox" name="remember" class="rounded border-gray-300 text-gold-500 focus:ring-gold-400"> Remember me <span class="urdu text-gray-400">— مجھے یاد رکھیں</span>
+                <input type="checkbox" name="remember" class="rounded border-gray-300 text-gold-500 focus:ring-gold-400"> Remember me
             </label>
         </div>
 

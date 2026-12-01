@@ -4,7 +4,6 @@
     <section class="bg-brand-900 py-16 text-center text-white">
         <div class="container-x">
             <h1 class="font-serif text-4xl font-bold text-gold-400">Earn With Us</h1>
-            <p class="font-urdu mt-2 text-2xl text-gold-300" dir="rtl">ہمارے ساتھ کمائیں</p>
             <p class="mx-auto mt-4 max-w-2xl text-white/70">{{ setting('affiliate_terms') }}</p>
         </div>
     </section>
@@ -14,24 +13,19 @@
             {{-- How it works --}}
             <div>
                 <h2 class="font-serif text-2xl font-bold text-ink">How it works</h2>
-                <p class="font-urdu -mt-1 text-xl text-gold-600" dir="rtl">یہ کیسے کام کرتا ہے</p>
 
                 <ol class="mt-6 space-y-6">
                     @foreach([
-                        ['Sign up', 'Create your free contributor account in seconds.', 'سائن اپ کریں', 'چند سیکنڈوں میں اپنا مفت کنٹریبیوٹر اکاؤنٹ بنائیں۔'],
-                        ['Share your link', 'Get a unique referral link to post on your social media.', 'اپنا لنک شیئر کریں', 'اپنے سوشل میڈیا پر پوسٹ کرنے کے لیے منفرد ریفرل لنک حاصل کریں۔'],
-                        ['Earn commission', 'Earn a set commission on every sale made through your link.', 'کمیشن کمائیں', 'اپنے لنک سے ہونے والی ہر فروخت پر مقررہ کمیشن کمائیں۔'],
-                        ['Withdraw', 'Withdraw your earnings to EasyPaisa, JazzCash or your bank.', 'رقم نکالیں', 'اپنی کمائی ایزی پیسہ، جاز کیش یا اپنے بینک میں نکالیں۔'],
+                        ['Sign up', 'Create your free contributor account in seconds.'],
+                        ['Share your link', 'Get a unique referral link to post on your social media.'],
+                        ['Earn commission', 'Earn a set commission on every sale made through your link.'],
+                        ['Withdraw', 'Withdraw your earnings to EasyPaisa, JazzCash or your bank.'],
                     ] as $i => $step)
                         <li class="flex gap-4">
                             <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gold-500 font-bold text-brand-900">{{ $i+1 }}</span>
                             <div class="min-w-0 flex-1">
-                                <p class="font-semibold text-ink">
-                                    {{ $step[0] }}
-                                    <span class="font-urdu ms-1.5 font-normal text-gold-600" dir="rtl">{{ $step[2] }}</span>
-                                </p>
+                                <p class="font-semibold text-ink">{{ $step[0] }}</p>
                                 <p class="mt-0.5 text-sm text-gray-500">{{ $step[1] }}</p>
-                                <p class="font-urdu text-sm leading-7 text-gray-400" dir="rtl">{{ $step[3] }}</p>
                             </div>
                         </li>
                     @endforeach
@@ -42,7 +36,6 @@
             <div class="card p-8">
                 <h2 class="mb-6 font-serif text-xl font-semibold text-ink">
                     Join the program
-                    <span class="font-urdu ms-1.5 text-lg font-normal text-gold-600" dir="rtl">پروگرام میں شامل ہوں</span>
                 </h2>
 
                 @if($errors->any())
@@ -52,20 +45,20 @@
                 <form method="POST" action="{{ route('earn.store') }}" class="space-y-4" x-data="{ show:false }">
                     @csrf
                     <div>
-                        <label class="label">Full Name <span class="text-red-500">*</span><span class="font-urdu ms-1.5 font-normal text-gray-400" dir="rtl">پورا نام</span></label>
+                        <label class="label">Full Name <span class="text-red-500">*</span></label>
                         <input name="name" class="input" required value="{{ old('name') }}">
                     </div>
                     <div>
-                        <label class="label">Phone <span class="text-red-500">*</span><span class="font-urdu ms-1.5 font-normal text-gray-400" dir="rtl">فون نمبر</span></label>
+                        <label class="label">Phone <span class="text-red-500">*</span></label>
                         <input name="phone" class="input" required value="{{ old('phone') }}">
                     </div>
                     <div>
-                        <label class="label">Email <span class="text-gray-400">(optional)</span><span class="font-urdu ms-1.5 font-normal text-gray-400" dir="rtl">ای میل</span></label>
+                        <label class="label">Email <span class="text-gray-400">(optional)</span></label>
                         <input type="email" name="email" class="input" value="{{ old('email') }}">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="label">Password <span class="text-red-500">*</span><span class="font-urdu ms-1.5 font-normal text-gray-400" dir="rtl">پاس ورڈ</span></label>
+                            <label class="label">Password <span class="text-red-500">*</span></label>
                             <div class="relative">
                                 <input :type="show ? 'text' : 'password'" name="password" class="input pr-10" required>
                                 <button type="button" @click="show=!show" :aria-label="show ? 'Hide password' : 'Show password'" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
@@ -75,7 +68,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="label">Confirm <span class="text-red-500">*</span><span class="font-urdu ms-1.5 font-normal text-gray-400" dir="rtl">تصدیق</span></label>
+                            <label class="label">Confirm <span class="text-red-500">*</span></label>
                             <div class="relative">
                                 <input :type="show ? 'text' : 'password'" name="password_confirmation" class="input pr-10" required>
                                 <button type="button" @click="show=!show" :aria-label="show ? 'Hide password' : 'Show password'" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
@@ -87,13 +80,11 @@
                     </div>
                     <button type="submit" class="btn-gold group w-full">
                         <span>Start Earning</span>
-                        <span class="font-urdu" dir="rtl">— کمائی شروع کریں</span>
                     </button>
                 </form>
 
                 <p class="mt-4 text-center text-sm text-gray-500">
                     Already a member? <a href="{{ route('login') }}" class="font-semibold text-gold-600 hover:underline">Login</a>
-                    <span class="font-urdu ms-1 text-gray-400" dir="rtl">پہلے سے رکن ہیں؟</span>
                 </p>
             </div>
         </div>
