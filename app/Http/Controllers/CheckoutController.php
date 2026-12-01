@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,11 +22,19 @@ use Illuminate\Validation\Rules\Password;
 
 class CheckoutController extends Controller
 {
-    public function index(PricingService $pricing)
+    public function index(Request $request, PricingService $pricing)
     {
         $items = cart()->items();
         $subtotal = cart()->subtotal();
         $totals = $pricing->totals($subtotal);
+
+        // Track that this visitor reached checkout (only when they have a cart).
+        if (! cart()->isEmpty()) {
+            ActivityLogger::record('checkout_view', $request, [
+                'items'    => $items->count(),
+                'subtotal' => (float) $subtotal,
+            ]);
+        }
 
         return view('frontend.checkout', [
             'items' => $items,
@@ -42,7 +51,9 @@ class CheckoutController extends Controller
 
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
+            // Email is OPTIONAL for COD. We accept any text and NEVER block the
+            // order on a bad format — a malformed email is simply dropped below.
+            'email' => ['nullable', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'country' => ['required', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
@@ -52,14 +63,23 @@ class CheckoutController extends Controller
             'payment_method' => ['required', 'in:cod'],
         ]);
 
+        // Keep the email only if it's a valid address; otherwise ignore it
+        // silently so a typo can never cost us the order.
+        $data['email'] = filter_var($data['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: null;
+
         $items = cart()->items();
         $subtotal = (float) $items->sum('subtotal');
         $totals = $pricing->totals($subtotal);
 
         $order = DB::transaction(function () use ($data, $items, $totals, $request) {
 
-            // Resolve or create the buyer account (so they can reach the dashboard).
-            $user = Auth::user() ?? $this->resolveUser($data);
+            // Resolve the buyer. An account is only created / logged in when an
+            // email was given — otherwise the order is placed as a GUEST (no
+            // account), which keeps COD checkout friction-free.
+            $user = Auth::user();
+            if (! $user && $data['email']) {
+                $user = $this->resolveUser($data);
+            }
 
             // Resolve the contributor: lifetime attribution → this visit → device cookie.
             $contributor = $this->resolveContributor($user, $request);
@@ -67,7 +87,7 @@ class CheckoutController extends Controller
             // Lock the contributor onto the customer the first time they order through
             // a referral, so every future order keeps crediting that contributor —
             // even if the customer later returns without the referral link.
-            if ($contributor && ! $user->referred_by) {
+            if ($contributor && $user && ! $user->referred_by) {
                 $user->forceFill([
                     'referred_by' => $contributor->id,
                     'referred_at' => now(),
@@ -125,6 +145,14 @@ class CheckoutController extends Controller
 
         cart()->clear();
         session()->forget('ref_code');
+
+        // Track the completed order (IP + who + total). Deferred write → no delay.
+        ActivityLogger::record('place_order', $request, [
+            'order_id'     => $order->id,
+            'order_number' => $order->order_number,
+            'total'        => (float) $order->total,
+            'items'        => $items->count(),
+        ]);
 
         // Send confirmation emails — never let a mail failure break the order.
         $this->sendOrderEmails($order);

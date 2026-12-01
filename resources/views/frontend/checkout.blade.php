@@ -61,12 +61,12 @@
                                 <input name="customer_name" class="input" required value="{{ old('customer_name', $user?->name) }}">
                             </div>
                             <div>
-                                <label class="label">Email *</label>
-                                <input type="email" name="email" class="input" required value="{{ old('email', $user?->email) }}">
-                            </div>
-                            <div>
                                 <label class="label">Phone *</label>
                                 <input name="phone" class="input" required value="{{ old('phone', $user?->phone) }}">
+                            </div>
+                            <div>
+                                <label class="label">Email <span class="font-normal text-gray-400">(optional)</span></label>
+                                <input type="text" name="email" class="input" value="{{ old('email', $user?->email) }}" placeholder="For order updates — can leave blank">
                             </div>
                             <div>
                                 <label class="label">Country *</label>
@@ -166,7 +166,7 @@
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
                         </button>
                         @guest
-                            <p class="mt-3 text-center text-xs text-gold-200/50">An account will be created so you can track your order.</p>
+                            <p class="mt-3 text-center text-xs text-gold-200/50">No sign-up needed — we'll give you an order number to track your order.</p>
                         @endguest
                     </div>
 
