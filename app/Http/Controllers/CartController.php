@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\ActivityLogger;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
 
@@ -27,6 +28,14 @@ class CartController extends Controller
         }
 
         cart()->add($product->id, $qty);
+
+        // Track the add-to-cart (IP + who + when). Deferred write → no delay.
+        ActivityLogger::record('add_to_cart', $request, [
+            'product_id' => $product->id,
+            'product'    => $product->name,
+            'qty'        => $qty,
+            'buy_now'    => $request->input('action') === 'buy',
+        ]);
 
         // "Shop Now" adds the item and goes straight to checkout (never AJAX).
         if ($request->input('action') === 'buy') {

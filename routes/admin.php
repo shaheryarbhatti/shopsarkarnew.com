@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContributorController;
@@ -72,6 +73,11 @@ Route::prefix('shop-sarkar-admin')->name('admin.')->group(function () {
         Route::middleware('permission:customers.view')->group(function () {
             Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
             Route::get('customers/{user}', [CustomerController::class, 'show'])->name('customers.show');
+
+            // Visitor activity log (add-to-cart / checkout / order IPs + location)
+            Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
+            Route::post('activity/resolve-geo', [ActivityLogController::class, 'resolveGeo'])->name('activity.geo');
+            Route::delete('activity', [ActivityLogController::class, 'clear'])->name('activity.clear');
         });
         Route::middleware('permission:customers.delete')->group(function () {
             Route::delete('customers/{user}', [CustomerController::class, 'destroy'])->name('customers.destroy');
