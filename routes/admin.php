@@ -76,6 +76,7 @@ Route::prefix('shop-sarkar-admin')->name('admin.')->group(function () {
 
             // Visitor activity log (add-to-cart / checkout / order IPs + location)
             Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
+            Route::get('activity/export', [ActivityLogController::class, 'export'])->name('activity.export');
             Route::post('activity/resolve-geo', [ActivityLogController::class, 'resolveGeo'])->name('activity.geo');
             Route::delete('activity', [ActivityLogController::class, 'clear'])->name('activity.clear');
         });

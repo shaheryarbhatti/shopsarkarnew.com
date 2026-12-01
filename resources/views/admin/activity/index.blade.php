@@ -42,6 +42,13 @@
         </form>
 
         <div class="flex items-center gap-2">
+            {{-- Export CSV (keeps the current filters) --}}
+            <a href="{{ route('admin.activity.export', request()->only('event', 'search')) }}"
+               class="flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                Export CSV
+            </a>
+
             {{-- Resolve location button --}}
             <form method="POST" action="{{ route('admin.activity.geo') }}">
                 @csrf
