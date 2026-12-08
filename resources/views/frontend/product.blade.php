@@ -1,6 +1,7 @@
 <x-storefront
     :title="$product->meta_title ?: $product->name"
     footer="full"
+    body-class="pb-24 lg:pb-0"
     og-type="product"
     :og-image="$product->thumbnail_url"
     :meta-description="\Illuminate\Support\Str::of(strip_tags($product->meta_description ?: $product->short_description ?: $product->description))->squish()->limit(160)"
@@ -236,6 +237,44 @@
                         </button>
                     </form>
 
+                    {{-- Order on WhatsApp (shows only when a number is configured in Settings) --}}
+                    @php
+                        $waProductLink = whatsapp_link(
+                            "Assalam o Alaikum! I want to order:\n"
+                            . $product->name . ' - ' . money($product->final_price) . " (Cash on Delivery)\n"
+                            . url()->current()
+                        );
+                    @endphp
+                    @if($waProductLink)
+                        <a href="{{ $waProductLink }}" target="_blank" rel="noopener"
+                           class="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-8 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-[#1ebe5d]">
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                            Order on WhatsApp
+                        </a>
+                    @endif
+
+                    {{-- Honest urgency: only shown when stock is really tracked AND low --}}
+                    @if($product->manage_stock && $product->stock > 0 && $product->stock <= 10)
+                        <p class="mt-4 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600">
+                            <span>🔥</span> Only {{ $product->stock }} left — selling fast
+                        </p>
+                    @endif
+
+                    {{-- Trust badges --}}
+                    <ul class="mt-6 grid grid-cols-1 gap-2.5 text-sm text-gray-600 sm:grid-cols-2">
+                        @foreach([
+                            '100% Original Fragrance',
+                            'Cash on Delivery — pay when you receive',
+                            'Nationwide delivery across Pakistan',
+                            'Easy returns & exchange',
+                        ] as $trust)
+                            <li class="flex items-center gap-2">
+                                <svg class="h-5 w-5 flex-shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                                {{ $trust }}
+                            </li>
+                        @endforeach
+                    </ul>
+
                     {{-- Fly-to-cart animation: Add to Cart posts via AJAX (no reload),
                          the product image flies to the header cart icon, badge bumps. --}}
                     <style>
@@ -388,6 +427,22 @@
                         });
                     })();
                     </script>
+
+                    {{-- Sticky mobile buy bar — buy action always one tap away on phones --}}
+                    <div class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-gray-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden">
+                        <div class="flex-shrink-0 leading-tight">
+                            <span class="block text-[11px] text-gray-400">Price</span>
+                            <span class="block text-lg font-bold text-brand-700">{{ money($product->final_price) }}</span>
+                        </div>
+                        @if($waProductLink)
+                            <a href="{{ $waProductLink }}" target="_blank" rel="noopener" aria-label="Order on WhatsApp"
+                               class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
+                                <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.516 5.26l-.999 3.648 3.972-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                            </a>
+                        @endif
+                        <button type="button" onclick="document.querySelector('[data-fly-cart]')?.click()"
+                                class="btn-gold flex-1 justify-center py-3 text-sm">Add to Cart</button>
+                    </div>
                 @else
                     <button disabled class="btn w-full bg-gray-200 text-gray-500">Out of Stock</button>
                 @endif
@@ -536,6 +591,13 @@
                             </div>
 
                             @if($review->body)<p class="mt-3 leading-relaxed text-gray-600">{{ $review->body }}</p>@endif
+
+                            @if($review->image_url)
+                                <a href="{{ $review->image_url }}" target="_blank" rel="noopener" class="mt-3 inline-block">
+                                    <img src="{{ $review->image_url }}" alt="Customer review photo" loading="lazy"
+                                         class="max-h-56 rounded-xl object-cover ring-1 ring-black/5 transition hover:opacity-90">
+                                </a>
+                            @endif
 
                             @if($review->youtube_id)
                                 <div class="mt-4 aspect-video max-w-md overflow-hidden rounded-xl ring-1 ring-black/5">

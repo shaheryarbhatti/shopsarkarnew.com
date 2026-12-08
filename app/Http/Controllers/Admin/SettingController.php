@@ -22,6 +22,7 @@ class SettingController extends Controller
                 'currency_symbol' => 'text',
                 'contact_email' => 'text',
                 'contact_phone' => 'text',
+                'whatsapp_number' => 'text',
                 'footer_about' => 'textarea',
             ],
             'hero' => [

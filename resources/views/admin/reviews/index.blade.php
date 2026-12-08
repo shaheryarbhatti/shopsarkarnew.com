@@ -13,6 +13,71 @@
         @endforeach
     </div>
 
+    {{-- Add a review by hand (owner posts real customer feedback) --}}
+    <div x-data="{ show: {{ $errors->any() ? 'true' : 'false' }} }" class="mb-5">
+        <button type="button" @click="show=!show"
+                class="flex items-center gap-2 rounded-xl bg-brand-900 px-4 py-2.5 text-sm font-semibold text-gold-300 transition hover:bg-brand-800">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Add a Review
+        </button>
+
+        <div x-show="show" x-cloak x-transition class="card mt-3 overflow-hidden">
+            <div class="card-head"><span class="accent-bar"></span>
+                <div>
+                    <h2 class="font-serif text-lg font-semibold text-ink">Add Customer Review</h2>
+                    <p class="text-sm text-gray-400">Post a real review you collected (WhatsApp, message, etc). It publishes immediately.</p>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('admin.reviews.store') }}" enctype="multipart/form-data" class="space-y-4 p-6">
+                @csrf
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label">Product *</label>
+                        <select name="product_id" class="input" required>
+                            <option value="">— Select product —</option>
+                            @foreach($products as $p)
+                                <option value="{{ $p->id }}" @selected(old('product_id')==$p->id)>{{ $p->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Customer Name *</label>
+                        <input name="author_name" class="input" required value="{{ old('author_name') }}" placeholder="e.g. Ahmed K.">
+                    </div>
+                    <div>
+                        <label class="label">Rating *</label>
+                        <select name="rating" class="input" required>
+                            @foreach([5=>'★★★★★ (5)',4=>'★★★★ (4)',3=>'★★★ (3)',2=>'★★ (2)',1=>'★ (1)'] as $val=>$lbl)
+                                <option value="{{ $val }}" @selected((int)old('rating',5)===$val)>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Title (optional)</label>
+                        <input name="title" class="input" value="{{ old('title') }}" placeholder="e.g. Amazing fragrance!">
+                    </div>
+                </div>
+                <div>
+                    <label class="label">Review Text</label>
+                    <textarea name="body" rows="3" class="input" placeholder="What the customer said…">{{ old('body') }}</textarea>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label">Photo (optional — converts best)</label>
+                        <input type="file" name="image" accept="image/*" class="input py-2">
+                    </div>
+                    <label class="mt-7 flex cursor-pointer items-center gap-2 text-sm text-gray-600">
+                        <input type="checkbox" name="is_verified_buyer" value="1" class="rounded border-gray-300 text-gold-500 focus:ring-gold-400" @checked(old('is_verified_buyer'))>
+                        Mark as Verified Buyer
+                    </label>
+                </div>
+                <div class="flex justify-end">
+                    <button class="btn-gold group"><span>Publish Review</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @unless($youtubeReady)
         <div class="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>

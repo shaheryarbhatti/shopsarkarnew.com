@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 class Review extends Model
 {
     protected $fillable = [
-        'product_id', 'user_id', 'author_name', 'rating', 'title', 'body',
+        'product_id', 'user_id', 'author_name', 'rating', 'title', 'body', 'image_path',
         'video_path', 'youtube_id', 'status', 'is_verified_buyer',
     ];
 
@@ -37,6 +37,12 @@ class Review extends Model
     public function getVideoUrlAttribute(): ?string
     {
         return $this->video_path ? Storage::url($this->video_path) : null;
+    }
+
+    /** Public URL of the attached review photo, if any. */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? Storage::url($this->image_path) : null;
     }
 
     public function statusColor(): string

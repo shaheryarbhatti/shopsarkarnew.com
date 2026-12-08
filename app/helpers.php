@@ -83,6 +83,34 @@ if (! function_exists('page_content')) {
     }
 }
 
+if (! function_exists('whatsapp_number')) {
+    /** The store WhatsApp number, digits only, or null if not configured. */
+    function whatsapp_number(): ?string
+    {
+        $n = preg_replace('/\D+/', '', (string) setting('whatsapp_number'));
+        return $n !== '' ? $n : null;
+    }
+}
+
+if (! function_exists('whatsapp_link')) {
+    /**
+     * Build a wa.me click-to-chat link with an optional pre-filled message.
+     * Returns null when no WhatsApp number is configured (so buttons hide).
+     */
+    function whatsapp_link(?string $message = null): ?string
+    {
+        $n = whatsapp_number();
+        if (! $n) {
+            return null;
+        }
+        $url = 'https://wa.me/' . $n;
+        if ($message) {
+            $url .= '?text=' . rawurlencode($message);
+        }
+        return $url;
+    }
+}
+
 if (! function_exists('setting_file')) {
     /**
      * Resolve a stored file setting to a public URL.

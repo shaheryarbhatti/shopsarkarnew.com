@@ -89,6 +89,7 @@ Route::prefix('shop-sarkar-admin')->name('admin.')->group(function () {
             Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
         });
         Route::middleware('permission:reviews.manage')->group(function () {
+            Route::post('reviews', [ReviewController::class, 'store'])->name('reviews.store');
             Route::put('reviews/{review}/status', [ReviewController::class, 'updateStatus'])->name('reviews.status');
             Route::put('reviews/{review}/link', [ReviewController::class, 'saveLink'])->name('reviews.link');
             Route::post('reviews/{review}/youtube', [ReviewController::class, 'uploadYoutube'])->name('reviews.youtube');

@@ -107,6 +107,9 @@
         <x-site-footer variant="full" />
     @endif
 
+    {{-- Floating WhatsApp chat button (shows only when a number is set) --}}
+    <x-whatsapp-float />
+
     {{-- Flash toast --}}
     @if(session('cart_added') || session('success') || session('error'))
         @php

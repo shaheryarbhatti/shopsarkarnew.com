@@ -15,7 +15,7 @@
         ];
         $labels = [
             'site_name'=>'Site Name','site_logo'=>'Header Logo','footer_logo'=>'Footer Logo','favicon'=>'Favicon (auto 512×512)','currency_symbol'=>'Currency Symbol',
-            'contact_email'=>'Contact Email','contact_phone'=>'Contact Phone','footer_about'=>'Footer About Text',
+            'contact_email'=>'Contact Email','contact_phone'=>'Contact Phone','whatsapp_number'=>'WhatsApp Number (for Order buttons)','footer_about'=>'Footer About Text',
             'hero_eyebrow'=>'Hero Top Text (above heading)',
             'hero_heading_en'=>'Hero Heading (English)','hero_heading_ur'=>'Hero Heading (Urdu)',
             'hero_subtext_en'=>'Hero Subtext (English)','hero_subtext_ur'=>'Hero Subtext (Urdu)',
@@ -108,6 +108,10 @@
                         @if($key === 'custom_head_code')
                             <textarea name="custom_head_code" rows="6" class="input" placeholder="Paste any extra <script> or <meta> tags to inject into every page's &lt;head&gt;">{{ $values[$key] ?? '' }}</textarea>
                             <p class="mt-1 text-xs text-gray-400">Advanced — raw code added to the site header. Leave empty if unsure.</p>
+
+                        @elseif($key === 'whatsapp_number')
+                            <input name="whatsapp_number" class="input max-w-sm" value="{{ $values[$key] ?? '' }}" placeholder="e.g. 923001234567">
+                            <p class="mt-1 text-xs text-gray-400">International format, no + or spaces (e.g. <code class="rounded bg-gray-100 px-1">923001234567</code>). Powers the "Order on WhatsApp" buttons &amp; the floating chat button. Leave empty to hide them.</p>
 
                         @elseif($key === 'facebook_pixel_id')
                             <input name="facebook_pixel_id" class="input max-w-sm" value="{{ $values[$key] ?? '' }}" placeholder="e.g. 123456789012345">

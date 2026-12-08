@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Models\Review;
 use App\Services\YouTubeService;
 use Illuminate\Http\Request;
@@ -33,7 +34,39 @@ class ReviewController extends Controller
             'filter' => $filter,
             'counts' => $counts,
             'youtubeReady' => app(YouTubeService::class)->isConfigured(),
+            'products' => Product::orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    /** Owner adds a real customer review by hand (published immediately). */
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'product_id'        => ['required', 'exists:products,id'],
+            'author_name'       => ['required', 'string', 'max:255'],
+            'rating'            => ['required', 'integer', 'min:1', 'max:5'],
+            'title'             => ['nullable', 'string', 'max:255'],
+            'body'              => ['nullable', 'string', 'max:2000'],
+            'image'             => ['nullable', 'image', 'max:4096'],
+            'is_verified_buyer' => ['nullable', 'boolean'],
+        ]);
+
+        $imagePath = $request->hasFile('image')
+            ? $request->file('image')->store('reviews', 'public')
+            : null;
+
+        Review::create([
+            'product_id'        => $data['product_id'],
+            'author_name'       => $data['author_name'],
+            'rating'            => $data['rating'],
+            'title'             => $data['title'] ?? null,
+            'body'              => $data['body'] ?? null,
+            'image_path'        => $imagePath,
+            'status'            => 'approved', // owner-added → published right away
+            'is_verified_buyer' => $request->boolean('is_verified_buyer'),
+        ]);
+
+        return back()->with('success', 'Review added and published.');
     }
 
     public function updateStatus(Request $request, Review $review)
