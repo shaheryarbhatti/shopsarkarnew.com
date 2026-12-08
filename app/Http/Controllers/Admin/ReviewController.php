@@ -48,11 +48,21 @@ class ReviewController extends Controller
             'title'             => ['nullable', 'string', 'max:255'],
             'body'              => ['nullable', 'string', 'max:2000'],
             'image'             => ['nullable', 'image', 'max:4096'],
+            'video'             => ['nullable', 'file', 'mimetypes:video/mp4,video/quicktime,video/webm', 'max:51200'],
+            'youtube'           => ['nullable', 'string', 'max:255'],
             'is_verified_buyer' => ['nullable', 'boolean'],
         ]);
 
         $imagePath = $request->hasFile('image')
             ? $request->file('image')->store('reviews', 'public')
+            : null;
+
+        $videoPath = $request->hasFile('video')
+            ? $request->file('video')->store('reviews', 'public')
+            : null;
+
+        $youtubeId = filled($data['youtube'] ?? null)
+            ? $this->extractYoutubeId($data['youtube'])
             : null;
 
         Review::create([
@@ -62,6 +72,8 @@ class ReviewController extends Controller
             'title'             => $data['title'] ?? null,
             'body'              => $data['body'] ?? null,
             'image_path'        => $imagePath,
+            'video_path'        => $videoPath,
+            'youtube_id'        => $youtubeId,
             'status'            => 'approved', // owner-added → published right away
             'is_verified_buyer' => $request->boolean('is_verified_buyer'),
         ]);

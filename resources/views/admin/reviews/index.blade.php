@@ -66,6 +66,18 @@
                         <label class="label">Photo (optional — converts best)</label>
                         <input type="file" name="image" accept="image/*" class="input py-2">
                     </div>
+                    <div>
+                        <label class="label">Video upload (optional)</label>
+                        <input type="file" name="video" accept="video/mp4,video/quicktime,video/webm" class="input py-2">
+                        <p class="mt-1 text-xs text-gray-400">MP4/MOV/WebM, up to 50&nbsp;MB.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label">YouTube link / ID (optional)</label>
+                        <input name="youtube" class="input" value="{{ old('youtube') }}" placeholder="https://youtu.be/… or video ID">
+                        <p class="mt-1 text-xs text-gray-400">Paste a YouTube link instead of uploading — lighter &amp; faster.</p>
+                    </div>
                     <label class="mt-7 flex cursor-pointer items-center gap-2 text-sm text-gray-600">
                         <input type="checkbox" name="is_verified_buyer" value="1" class="rounded border-gray-300 text-gold-500 focus:ring-gold-400" @checked(old('is_verified_buyer'))>
                         Mark as Verified Buyer
