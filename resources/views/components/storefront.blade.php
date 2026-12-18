@@ -89,6 +89,9 @@
     {{-- Page-specific structured data (e.g. Product) --}}
     {!! $jsonld ?? '' !!}
 
+    {{-- Page-specific <head> extras (e.g. LCP image preload) --}}
+    {{ $head ?? '' }}
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <x-tracking-scripts />

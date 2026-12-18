@@ -53,6 +53,10 @@
                 'reviewBody' => $r->body ?: null,
             ]))->values()->all();
         }
+        // The first gallery image is the LCP element. The Alpine gallery injects
+        // it via JS, so the browser discovers it late. Preloading it (below) lets
+        // the browser start fetching immediately — the single biggest LCP win.
+        $lcpImage = collect($media)->firstWhere('type', 'image')['src'] ?? null;
     @endphp
 
     <x-slot:jsonld>
@@ -60,6 +64,12 @@
         {!! json_encode(array_filter($productLd), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
         </script>
     </x-slot:jsonld>
+
+    @if($lcpImage)
+        <x-slot:head>
+            <link rel="preload" as="image" href="{{ $lcpImage }}" fetchpriority="high">
+        </x-slot:head>
+    @endif
 
 
     <section class="container-x py-10 lg:py-14">
@@ -95,6 +105,7 @@
                                      @mousemove="onMove" @mouseleave="onLeave">
                                     <img :src="m.src" alt="{{ $product->name }}"
                                          width="1000" height="1000" decoding="async"
+                                         :fetchpriority="i === 0 ? 'high' : 'auto'"
                                          class="h-full w-full object-cover"
                                          :style="(zoom.on && active === i) ? `transform: scale(2); transform-origin: ${zoom.x} ${zoom.y}` : 'transform: scale(1)'">
                                 </div>
