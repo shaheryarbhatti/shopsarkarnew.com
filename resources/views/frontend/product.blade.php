@@ -94,6 +94,7 @@
                                 <div class="zoom-wrap h-full w-full cursor-zoom-in"
                                      @mousemove="onMove" @mouseleave="onLeave">
                                     <img :src="m.src" alt="{{ $product->name }}"
+                                         width="1000" height="1000" decoding="async"
                                          class="h-full w-full object-cover"
                                          :style="(zoom.on && active === i) ? `transform: scale(2); transform-origin: ${zoom.x} ${zoom.y}` : 'transform: scale(1)'">
                                 </div>
@@ -142,7 +143,7 @@
                                     class="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg ring-1 ring-black/10 transition"
                                     :class="active === i ? 'ring-2 ring-gold-500' : 'opacity-70 hover:opacity-100'">
                                 <template x-if="m.thumb">
-                                    <img :src="m.thumb" class="h-full w-full object-cover">
+                                    <img :src="m.thumb" width="80" height="80" loading="lazy" decoding="async" class="h-full w-full object-cover">
                                 </template>
                                 <template x-if="!m.thumb">
                                     <div class="flex h-full w-full items-center justify-center bg-brand-900"></div>

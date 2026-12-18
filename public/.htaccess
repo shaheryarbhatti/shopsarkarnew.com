@@ -23,3 +23,34 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# ----------------------------------------------------------------------
+# Browser caching for static assets (PageSpeed: "efficient cache lifetimes").
+# Vite build files and fonts are content-hashed, so they are safe to cache
+# for a year; images change rarely, so a month is a good default.
+# ----------------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+
+    # Content-hashed build assets — never change under the same name.
+    <FilesMatch "\.(js|css|woff2|woff|ttf|otf|eot)$">
+        ExpiresDefault "access plus 1 year"
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Images & media.
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm)$">
+        ExpiresDefault "access plus 30 days"
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+# Fallback when mod_expires is unavailable but mod_headers is present.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|woff2|woff|ttf|otf|eot)$">
+        Header setifempty Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(jpg|jpeg|png|gif|webp|avif|svg|ico|mp4|webm)$">
+        Header setifempty Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
