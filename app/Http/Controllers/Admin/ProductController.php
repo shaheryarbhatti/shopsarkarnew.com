@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductMedia;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -41,7 +42,7 @@ class ProductController extends Controller
             $data['slug'] = $this->uniqueSlug($data['name']);
 
             if ($request->hasFile('thumbnail')) {
-                $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+                $data['thumbnail'] = ImageOptimizer::store($request->file('thumbnail'), 'products');
             }
 
             $product = Product::create($data);
@@ -70,7 +71,7 @@ class ProductController extends Controller
                 if ($product->thumbnail) {
                     Storage::disk('public')->delete($product->thumbnail);
                 }
-                $data['thumbnail'] = $request->file('thumbnail')->store('products', 'public');
+                $data['thumbnail'] = ImageOptimizer::store($request->file('thumbnail'), 'products');
             } elseif ($request->input('remove_thumbnail') === '1') {
                 if ($product->thumbnail) {
                     Storage::disk('public')->delete($product->thumbnail);
@@ -192,7 +193,7 @@ class ProductController extends Controller
             ProductMedia::create([
                 'product_id' => $product->id,
                 'type' => 'image',
-                'file_path' => $file->store('products', 'public'),
+                'file_path' => ImageOptimizer::store($file, 'products'),
                 'sort_order' => ++$order,
             ]);
         }
@@ -206,7 +207,7 @@ class ProductController extends Controller
 
             $poster = $row['poster'] ?? null;
             $posterPath = ($poster && $poster->isValid())
-                ? $poster->store('products/videos/posters', 'public')
+                ? ImageOptimizer::store($poster, 'products/videos/posters')
                 : null;
 
             ProductMedia::create([
@@ -233,7 +234,7 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($media->poster_path);
             }
 
-            $media->update(['poster_path' => $posterFile->store('products/videos/posters', 'public')]);
+            $media->update(['poster_path' => ImageOptimizer::store($posterFile, 'products/videos/posters')]);
         }
 
         // YouTube links, each optionally paired with a custom thumbnail/poster.
@@ -245,7 +246,7 @@ class ProductController extends Controller
 
             $poster = $request->file("youtube_rows.{$i}.poster");
             $posterPath = ($poster && $poster->isValid())
-                ? $poster->store('products/videos/posters', 'public')
+                ? ImageOptimizer::store($poster, 'products/videos/posters')
                 : null;
 
             ProductMedia::create([

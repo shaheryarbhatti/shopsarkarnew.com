@@ -54,7 +54,7 @@ class ReviewController extends Controller
         ]);
 
         $imagePath = $request->hasFile('image')
-            ? $request->file('image')->store('reviews', 'public')
+            ? \App\Support\ImageOptimizer::store($request->file('image'), 'reviews')
             : null;
 
         $videoPath = $request->hasFile('video')
