@@ -1,17 +1,25 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
-import Quill from 'quill';
-import 'quill/dist/quill.snow.css';
 
 Alpine.plugin(collapse);
 
 /**
  * Rich-text editor: turns every <textarea data-rich> into a Quill editor
  * and keeps the underlying textarea in sync for form submission.
+ *
+ * Quill (~250 KiB) and its stylesheet are only used on admin forms, so they
+ * are loaded lazily — only when a [data-rich] textarea is actually present.
+ * Customer-facing pages (where ad traffic lands) never download them.
  */
-function initRichEditors() {
-    document.querySelectorAll('textarea[data-rich]').forEach((ta) => {
+async function initRichEditors() {
+    const fields = document.querySelectorAll('textarea[data-rich]');
+    if (! fields.length) return;
+
+    const { default: Quill } = await import('quill');
+    await import('quill/dist/quill.snow.css');
+
+    fields.forEach((ta) => {
         if (ta.dataset.richInit) return;
         ta.dataset.richInit = '1';
 
