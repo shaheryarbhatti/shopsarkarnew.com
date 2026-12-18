@@ -48,4 +48,51 @@ class ImageOptimizer
             return $file->store($folder, 'public');
         }
     }
+
+    /**
+     * Convert an image that is ALREADY stored on the public disk to a resized
+     * WebP, delete the original, and return the new path. Returns null when
+     * nothing was done (already WebP, file missing, or conversion failed), so
+     * the caller can leave the record untouched.
+     */
+    public static function convertStored(
+        ?string $path,
+        int $maxDimension = 1200,
+        int $quality = 78
+    ): ?string {
+        if (! $path) {
+            return null;
+        }
+
+        // Already optimised — skip.
+        if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'webp') {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+        if (! $disk->exists($path)) {
+            return null;
+        }
+
+        try {
+            $image = Image::read($disk->path($path));
+            $image->scaleDown($maxDimension, $maxDimension);
+            $encoded = $image->toWebp($quality);
+
+            $newPath = preg_replace('/\.[^.\/]+$/', '', $path) . '.webp';
+            // Guard against an unlikely name clash with a different file.
+            if ($newPath === $path) {
+                $newPath = dirname($path) . '/' . Str::random(40) . '.webp';
+            }
+
+            $disk->put($newPath, (string) $encoded);
+            $disk->delete($path);
+
+            return $newPath;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
 }
